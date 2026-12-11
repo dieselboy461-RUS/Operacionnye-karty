@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Операционные карты</title>
+<style>
+  :root{
+    --bg1:#f5f8fd; --bg2:#f6f1fa; --card:rgba(255,255,255,.55); --ink:#1c1c1e; --mut:#8e8e93;
+    --line:rgba(60,60,67,.18); --soft:rgba(120,120,128,.10);
+    --acc1:#007aff; --acc2:#af52de;
+    --ok1:#30d158; --warn:#ff9f0a; --danger:#ff3b30;
+  }
+  html.dark{
+    --bg1:#050507; --bg2:#0d0b16; --card:rgba(28,28,30,.52); --ink:#ffffff; --mut:#98989f;
+    --line:rgba(84,84,88,.40); --soft:rgba(120,120,128,.18);
+  }
+  html,body{margin:0;padding:0;background:linear-gradient(168deg,var(--bg1),var(--bg2));
+    min-height:100vh;font:500 16px/1.47 Roboto,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(52vw 42vh at 88% -6%,rgba(0,122,255,.16),transparent 62%),
+      radial-gradient(44vw 40vh at -8% 34%,rgba(175,82,222,.13),transparent 62%),
+      radial-gradient(60vw 44vh at 50% 112%,rgba(48,209,88,.09),transparent 62%);
+    opacity:.85}
+  html.dark body::before{opacity:.5}
+  body::after{content:"";position:fixed;inset:-12%;pointer-events:none;z-index:0;filter:blur(48px);
+    background:
+      radial-gradient(24vw 22vh at 22% 26%,rgba(0,122,255,.12),transparent 60%),
+      radial-gradient(20vw 18vh at 78% 68%,rgba(175,82,222,.10),transparent 60%),
+      radial-gradient(16vw 14vh at 44% 84%,rgba(48,209,88,.08),transparent 60%);
+    opacity:.9;animation:bgDrift 26s ease-in-out infinite alternate}
+  html.dark body::after{opacity:.55}
+  @keyframes bgDrift{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}50%{transform:translate3d(-2.5%,2%,0) rotate(2deg) scale(1.05)}100%{transform:translate3d(2%,-1.5%,0) rotate(-2deg) scale(1.03)}}
+  *{box-sizing:border-box}
+  input{font-family:inherit}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 14px 46px;position:relative;z-index:1}
+  header.app{display:block;margin:6px 0 18px;
+    background:linear-gradient(135deg,rgba(0,122,255,.78) 0%,rgba(88,86,214,.72) 55%,rgba(175,82,222,.78) 100%);
+    border-radius:30px;padding:18px 18px 16px;
+    box-shadow:0 6px 14px rgba(0,90,220,.22),0 16px 40px rgba(0,122,255,.38),inset 0 1px 0 rgba(255,255,255,.40),inset 0 -10px 26px rgba(0,10,80,.22);
+    -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
+    position:relative;overflow:hidden}
+  header.app::before{content:"";position:absolute;left:-25%;top:-70%;width:75%;height:230%;pointer-events:none;
+    background:radial-gradient(ellipse,rgba(255,255,255,.20),transparent 62%)}
+  .hrow{display:flex;align-items:flex-start;gap:12px}
+  h1{font-size:27px;margin:0;letter-spacing:-.4px;color:#fff;font-weight:800;text-shadow:0 2px 14px rgba(0,20,80,.35)}
+  .sub{color:rgba(255,255,255,.9);font-size:13px;margin:5px 0 0}
+  .ver{display:inline-block;margin-left:9px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);
+    border-radius:10px;padding:1px 8px;font-size:11.5px;font-weight:700;vertical-align:1px}
+  .pillrow{display:flex;justify-content:center;gap:12px;margin:14px 0 0;width:100%}
+  .pillrow .hbtn{flex:1 1 0;justify-content:center;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.45);color:#fff;
+    font-size:15px;padding:12px 18px;border-radius:17px;cursor:pointer;
+    -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+  .pillrow .hbtn svg{width:19px;height:19px}
+  .pillrow .hbtn:hover{background:rgba(255,255,255,.32)}
+  .pillrow .hbtn:active{transform:scale(.96)}
+  .pillrow .hbtn{transition:transform .12s ease,background .2s ease}
+  .pillrow .hbtn svg{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+  .pillrow .hbtn:hover svg{transform:rotate(-7deg) scale(1.08)}
+  .hbtns{display:flex;gap:7px;margin-left:auto;align-items:center;flex:0 0 auto;align-self:flex-start;margin-top:2px}
+  .hbtn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.45);
+    color:#fff;border-radius:14px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer;
+    -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:transform .08s,background .2s}
+  .hbtn:active{transform:scale(.94)}
+  .hbtn:hover{background:rgba(255,255,255,.32)}
+  .hbtn svg{width:16px;height:16px;display:block}
+  .hbtn .ticon{display:flex;align-items:center}
+  .theme{margin-left:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:50%;
+    padding:8px 12px;font-size:14px;cursor:pointer;flex:0 0 auto;transition:transform .08s}
+  .theme:active{transform:scale(.92)}
+  .card{background:var(--card);border:1px solid rgba(255,255,255,.55);border-radius:26px;padding:16px;
+    margin-bottom:16px;box-shadow:0 2px 6px rgba(0,60,120,.05),0 14px 38px rgba(0,60,120,.13),inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 22px rgba(255,255,255,.28);
+    -webkit-backdrop-filter:blur(26px) saturate(1.65);backdrop-filter:blur(26px) saturate(1.65)}
+  html.dark .card{border:1px solid rgba(255,255,255,.10);box-shadow:0 2px 6px rgba(0,0,0,.45),0 14px 38px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+  .lbl{font-size:12.5px;font-weight:800;color:var(--mut);margin-bottom:7px;display:flex;align-items:center;gap:6px;letter-spacing:.2px}
+  .lbl .ico{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+    border-radius:8px;background:linear-gradient(135deg,rgba(0,122,255,.13),rgba(175,82,222,.10));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+  .ico svg{width:16px;height:16px;stroke:var(--acc1);display:block}
+  .srow{position:relative}
+  .srow svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:19px;height:19px;stroke:var(--mut);pointer-events:none}
+  #q{width:100%;padding:12px 40px 12px 40px;font-size:17px;font-weight:600;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:16px;background:var(--soft);outline:none;
+    transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+  #q::placeholder{color:var(--mut);font-weight:500}
+  #q:focus{border-color:var(--acc1);box-shadow:0 0 0 3.5px rgba(0,122,255,.16)}
+  .sclr{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--soft);color:var(--mut);
+    width:26px;height:26px;border-radius:50%;font-size:14px;cursor:pointer;display:none;align-items:center;justify-content:center}
+  .sclr.show{display:flex}
+  .rcount{font-size:13px;color:var(--mut);margin-top:9px;display:flex;align-items:center;gap:6px}
+  .rcount b{color:var(--ink)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row.stack{flex-direction:column;align-items:stretch;gap:9px;margin-top:12px}
+  .row.stack .mini{width:100%;justify-content:flex-start;padding:12px 15px;font-size:15px;border-radius:15px}
+  .btn2{width:100%;padding:14px;font-size:16px;font-weight:700;border:0;border-radius:22px;margin-top:14px;
+    color:#fff;background:linear-gradient(135deg,#0a84ff,#5856d6 55%,#af52de);cursor:pointer;
+    box-shadow:0 6px 16px rgba(0,122,255,.28);transition:transform .08s,filter .2s;position:relative;overflow:hidden}
+  .btn2::before{content:"";position:absolute;left:-70%;top:0;bottom:0;width:55%;pointer-events:none;
+    background:linear-gradient(105deg,transparent,rgba(255,255,255,.30),transparent);
+    transform:skewX(-18deg);animation:sheenBig 5.2s ease-in-out infinite}
+  @keyframes sheenBig{0%,52%{left:-70%}88%,100%{left:130%}}
+  .btn2:active{transform:scale(.97)}
+  .btn2:hover{filter:brightness(1.05)}
+  .btn3{padding:9px 15px;font-size:14px;font-weight:700;border:0;border-radius:14px;color:#fff;
+    background:linear-gradient(135deg,#34c759,#28a745);cursor:pointer;transition:transform .08s,filter .2s;
+    box-shadow:0 5px 14px rgba(52,199,89,.28);display:inline-flex;align-items:center;gap:7px}
+  .btn3:active{transform:scale(.95)}
+  .btn3:hover{filter:brightness(1.07)}
+  .mini{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;
+    padding:8px 13px;font-size:13.5px;font-weight:700;cursor:pointer;transition:transform .08s,border-color .2s,color .2s;
+    display:inline-flex;align-items:center;gap:6px}
+  .mini:active{transform:scale(.95)}
+  .mini:hover{border-color:var(--acc1);color:var(--acc1)}
+  .mini svg{width:15px;height:15px}
+  .mini.del{color:var(--danger);border-color:rgba(255,59,48,.5)}
+  .mini.del:hover{background:rgba(255,59,48,.10)}
+  /* карточка записи */
+  .rcard{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:20px;margin-bottom:12px;
+    -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+    box-shadow:0 2px 6px rgba(0,60,120,.06),inset 0 1px 0 rgba(255,255,255,.5);
+    animation:popIn .30s cubic-bezier(.34,1.4,.64,1) backwards;transition:transform .18s ease,box-shadow .18s ease}
+  html.dark .rcard{border:1px solid rgba(255,255,255,.08);
+    box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+  .rcard:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,60,120,.16),inset 0 1px 0 rgba(255,255,255,.5)}
+  .rin{position:relative;z-index:1;padding:13px 14px;cursor:pointer;
+    background:linear-gradient(90deg,rgba(0,122,255,.07),rgba(175,82,222,.02) 70%),var(--card);
+    transition:transform .28s cubic-bezier(.22,1,.36,1)}
+  html.dark .rin{background:linear-gradient(90deg,rgba(10,132,255,.10),rgba(191,90,242,.04) 70%),var(--card)}
+  .rgo{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:26px;color:var(--mut);opacity:.55;font-weight:300}
+  .hintline{margin:4px 2px 14px;font-size:13px;color:var(--mut);text-align:center;
+    animation:riseIn .45s cubic-bezier(.22,1,.36,1) .12s backwards}
+  .hintline b{color:var(--acc1)}
+  .sortrow{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+  .sortbtn{flex:1;min-width:72px;padding:7px 6px;font-size:12px;font-weight:700;border-radius:12px;
+    border:1.5px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;
+    transition:all .18s ease}
+  .sortbtn.on{background:linear-gradient(135deg,#0a84ff,#af52de);border-color:transparent;color:#fff;
+    box-shadow:0 3px 10px rgba(0,122,255,.30)}
+  .sortbtn:active{transform:scale(.95)}
+  .dgroup{margin-top:10px}
+  .dgl{font-size:12.5px;font-weight:800;color:var(--acc1);margin:2px 0 5px;letter-spacing:.2px}
+  .dcm{margin-top:11px;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.45;
+    background:linear-gradient(135deg,rgba(255,159,10,.12),rgba(255,214,10,.06));border:1px solid rgba(255,159,10,.35)}
+  .dcm b{display:block;font-size:12px;color:var(--acc2);margin-bottom:2px}
+  .hico{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;flex:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.14));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(0,0,0,.14);
+    animation:hicoBob 3.4s ease-in-out infinite}
+  .hico svg{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
+  @keyframes hicoBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-3deg)}}
+  .overlay#rOv .modal{animation:popUp .38s cubic-bezier(.34,1.35,.64,1) backwards}
+  @keyframes popUp{from{opacity:0;transform:translateY(9%) scale(.965)}to{opacity:1;transform:none}}
+  .rgz{font-family:"SF Mono","Roboto Mono",Menlo,Consolas,monospace;font-weight:700;font-size:15.5px;
+    letter-spacing:.3px;color:var(--acc1);word-break:break-all}
+  .rname{font-weight:700;margin-top:2px;font-size:15px}
+  .rgrid{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .rparam{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:6px 11px;
+    font-size:13px;display:inline-flex;align-items:baseline;gap:6px}
+  .rparam b{font-size:13.5px;white-space:nowrap}
+  .rparam span{color:var(--mut);font-size:12px;white-space:nowrap}
+  .rparam .pv{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink)}
+  .rmat{background:linear-gradient(135deg,rgba(175,82,222,.14),rgba(0,122,255,.08));border:1px solid rgba(175,82,222,.30)}
+  .ract{display:flex;gap:8px;margin-top:11px}
+  .empty{color:var(--mut);font-size:14px;padding:14px 4px;text-align:center;line-height:1.5}
+  .foot{font-size:12px;color:var(--mut);text-align:center;margin-top:10px;padding:0 10px}
+  /* фото */
+  .phbox .phprev{margin:2px 0 9px;text-align:center;animation:chipPop .4s cubic-bezier(.34,1.56,.64,1) backwards}
+  .phbox .phprev img{max-width:100%;max-height:180px;border-radius:16px;border:1.5px solid var(--line);
+    box-shadow:0 6px 18px rgba(0,60,120,.20)}
+  .phbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .ph{border-radius:16px;overflow:hidden;margin-bottom:10px;border:1.5px solid var(--line);
+    box-shadow:0 4px 14px rgba(0,60,120,.14);cursor:zoom-in}
+  .ph img{display:block;width:100%;max-height:170px;object-fit:cover;transition:transform .3s ease}
+  .ph:hover img{transform:scale(1.045)}
+  .ph:active img{transform:scale(1.0)}
+  .overlay#pvOv{align-items:center}
+  @keyframes ovFade{from{opacity:0}to{opacity:1}}
+  .mini:active,.btn2:active{transform:scale(.94)}
+  .mini,.btn2{transition:transform .12s ease}
+  .overlay#pvOv .pvbox{max-width:96vw;max-height:88vh;border-radius:22px;overflow:hidden;box-shadow:0 22px 60px rgba(0,0,0,.5);
+    animation:popIn .3s cubic-bezier(.34,1.4,.64,1) backwards}
+  .overlay#pvOv .pvbox img{display:block;max-width:96vw;max-height:88vh}
+  /* окно ввода */
+  .overlay{position:fixed;inset:0;z-index:60;background:rgba(10,15,30,.45);
+    animation:ovFade .25s ease;
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:none;
+    align-items:flex-end;justify-content:center}
+  .overlay.show{display:flex}
+  .modal{background:linear-gradient(165deg,rgba(255,255,255,.86),rgba(246,249,255,.94));width:100%;max-width:520px;border-radius:28px 28px 0 0;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto;
+    box-shadow:0 -14px 44px rgba(0,0,0,.35);border-top:1px solid rgba(255,255,255,.7);
+    -webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);
+    animation:slideUp .42s cubic-bezier(.32,1.25,.53,1) backwards}
+  html.dark .modal{background:linear-gradient(165deg,rgba(30,32,44,.88),rgba(14,16,24,.94));border-top:1px solid rgba(255,255,255,.10)}
+  .mhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .mtitle{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+  textarea.fin{resize:vertical;min-height:90px;font-family:inherit}
+  .mtitle svg{width:19px;height:19px;stroke:var(--acc1)}
+  .mtitle .msub{font-size:12px;color:var(--mut);font-weight:600}
+  .mhead .mini{margin-left:auto}
+  .frow{margin-bottom:11px}
+  #aOv .frow,#aOv .fgrid{animation:fieldIn .40s cubic-bezier(.22,1,.36,1) backwards}
+  @keyframes fieldIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+  .flbl{font-size:12px;font-weight:800;color:var(--mut);margin-bottom:4px;letter-spacing:.2px;transition:color .18s ease}
+  .frow:focus-within .flbl{color:var(--acc1)}
+  .fin{width:100%;padding:11px 13px;font-size:16px;font-weight:600;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:13px;background:var(--soft);outline:none;
+    transition:border-color .15s,box-shadow .15s,transform .22s cubic-bezier(.34,1.4,.64,1),background .2s;-webkit-appearance:none;appearance:none}
+  .fin::placeholder{color:var(--mut);font-weight:500}
+  .fin:hover{border-color:rgba(0,122,255,.45)}
+  .fin:focus{border-color:var(--acc1);box-shadow:0 0 0 3.5px rgba(0,122,255,.16);background:rgba(0,122,255,.05);transform:translateY(-2px)}
+  .shakefld{animation:shake .38s ease}
+  .gdup{font-size:12px;margin-top:5px;font-weight:700;animation:chipPop .3s cubic-bezier(.34,1.56,.64,1) backwards}
+  .gdup-warn{color:var(--danger)}
+  .gdup-ok{color:var(--ok1)}
+  .hint{font-size:12px;color:var(--mut);margin-top:3px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px) scale(.96);background:rgba(28,28,30,.86);
+    color:#fff;padding:11px 20px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;z-index:80;
+    transition:opacity .28s ease,transform .34s cubic-bezier(.34,1.56,.64,1);
+    box-shadow:0 8px 24px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+  .toast.show{opacity:.97;transform:translateX(-50%) translateY(0) scale(1)}
+  /* справка */
+  .overlay#hOv .modal{background:
+      radial-gradient(560px 240px at 88% -12%,rgba(10,132,255,.17),transparent 62%),
+      radial-gradient(460px 220px at -8% 32%,rgba(175,82,222,.15),transparent 62%),
+      radial-gradient(520px 260px at 52% 118%,rgba(48,209,88,.11),transparent 62%),
+      linear-gradient(165deg,rgba(255,255,255,.88),rgba(243,247,255,.95))}
+  html.dark .overlay#hOv .modal{background:
+      radial-gradient(560px 240px at 88% -12%,rgba(10,132,255,.20),transparent 62%),
+      radial-gradient(460px 220px at -8% 32%,rgba(191,90,242,.18),transparent 62%),
+      radial-gradient(520px 260px at 52% 118%,rgba(48,209,88,.12),transparent 62%),
+      linear-gradient(165deg,rgba(28,30,42,.90),rgba(12,14,22,.95))}
+  .help h3{color:var(--acc1);font-size:14.5px;margin:16px 0 8px;padding:8px 13px;border-radius:13px;
+    background:linear-gradient(135deg,rgba(0,122,255,.11),rgba(175,82,222,.07));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+  html.dark .help h3{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .help ul{margin:2px 0 0;padding-left:2px}
+  .help li{list-style:none;position:relative;margin:7px 0;font-size:14.5px;line-height:1.45;padding-left:19px}
+  .help li::before{content:"";position:absolute;left:1px;top:7.5px;width:8px;height:8px;border-radius:50%;
+    background:linear-gradient(135deg,var(--acc1),var(--acc2));box-shadow:0 0 7px rgba(0,122,255,.35)}
+  .help b{color:var(--ink)}
+  .foot{font-size:12px;color:var(--mut);text-align:center;margin-top:10px;padding:0 10px}
+  .modal.tall{max-height:88vh;overflow:auto}
+  .modal.tall .rcard{animation:popIn .3s cubic-bezier(.34,1.4,.64,1) backwards}
+
+  /* анимации */
+  @keyframes riseIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
+  @keyframes chipPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  header.app{animation:fadeDown .55s cubic-bezier(.22,1,.36,1) backwards}
+  .wrap>.card{animation:riseIn .55s cubic-bezier(.22,1,.36,1) backwards}
+  .wrap>.card:nth-child(2){animation-delay:.05s}
+  .wrap>.card:nth-child(3){animation-delay:.10s}
+  .rparam{animation:chipPop .38s cubic-bezier(.34,1.56,.64,1) backwards}
+  .rcard:hover .rparam{transform:none}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .mini.del.armed{animation:shake .35s ease}
+  .rcard:active{transform:scale(.985)}
+  .pillrow .hbtn:hover{transform:translateY(-2px)}
+  .pillrow .hbtn:active{transform:scale(.93)}
+  .rcount{transition:opacity .2s}
+  .lbl{animation:chipPop .4s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:.15s}
+  .rname{animation:chipPop .38s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:.08s}
+  .rgz{animation:chipPop .38s cubic-bezier(.34,1.56,.64,1) backwards}
+  header.app:hover{filter:brightness(1.03)}
+  header.app{transition:filter .3s}
+  @media (prefers-reduced-motion:reduce){
+    header.app,.wrap>.card,.rcard,.rparam,.modal,.lbl,.rname,.rgz,#aOv .frow,#aOv .fgrid,.hintline{animation:none}
+    body::after{animation:none}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="app">
+      <div class="hrow">
+        <div>
+          <h1><span class="hico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="10.5" cy="13.5" r="2.7"/><path d="m15.8 18.8-2.7-2.7"/></svg></span>Операционные карты</h1>
+          <div class="sub">Режимы прессования · ОК<span class="ver">v3.7</span></div>
+        </div>
+      </div>
+      <div class="pillrow">
+        <button class="hbtn" id="helpBtn" type="button" aria-label="Справка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Справка</span></button>
+        <button class="hbtn" id="thm" type="button" aria-label="Тема"><span id="thmIc" class="ticon"></span><span>Тема</span></button>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="lbl"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></span>Поиск детали</div>
+      <div class="srow">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <input id="q" type="text" inputmode="text" autocomplete="off" placeholder="ГЖИК.… или название детали">
+        <button class="sclr" id="sclr" type="button" aria-label="Очистить">✕</button>
+      </div>
+      <div class="rcount"><span id="rc">Введите обозначение ГЖИК или название детали</span></div>
+      <button class="btn2" id="addBtn" type="button">＋ Добавить карту</button>
+      <div class="row stack">
+        <button class="mini" id="allBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2" ry="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="4" x2="8" y2="18"/><line x1="16" y1="4" x2="16" y2="18"/></svg><span id="allLbl">Все карты</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lbl"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>Экспорт</div>
+      <div class="row stack">
+        <button class="mini" id="expDocBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Экспорт документа</button>
+        <label class="mini" for="impInput"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>Импорт базы</label>
+        <input id="impInput" type="file" accept=".html,.htm,.doc,text/html,application/msword" style="display:none">
+      </div>
+    </div>
+
+    <div id="list"></div>
+
+    <div class="foot">Операционные карты · версия v3.7</div>
+  </div>
+
+  <div class="overlay" id="aOv">
+    <div class="modal">
+      <div class="mhead">
+        <div class="mtitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/></svg>Операционная карта</div>
+        <button class="mini" id="aClose" type="button">Отмена</button>
+      </div>
+      <div class="frow">
+        <div class="flbl">Наименование детали</div>
+        <input class="fin" id="aN" type="text" autocomplete="off" placeholder="Например: Вал, Эксцентрик">
+      </div>
+      <div class="frow">
+        <div class="flbl">Обозначение ГЖИК *</div>
+        <input class="fin" id="aG" type="text" autocomplete="off" placeholder="ГЖИК.751621.004">
+        <div class="hint">Обозначение обязательно — по нему работает поиск. При вводе идёт автопроверка по готовым картам: если такое обозначение уже есть — под полем появится предупреждение, а сохранение будет заблокировано.</div>
+        <div id="gDup" style="display:none"></div>
+      </div>
+      <div class="fgrid">
+        <div class="frow">
+          <div class="flbl">Тем. пуансон, °C</div>
+          <input class="fin" id="aTg" type="text" inputmode="decimal" autocomplete="off" placeholder="напр. 175">
+        </div>
+        <div class="frow">
+          <div class="flbl">Тем. матрица, °C</div>
+          <input class="fin" id="aMg" type="text" inputmode="decimal" autocomplete="off" placeholder="напр. 185">
+        </div>
+        <div class="frow">
+          <div class="flbl">Зона 1, °C</div>
+          <input class="fin" id="aT1" type="text" inputmode="decimal" autocomplete="off" placeholder="напр. 175">
+        </div>
+        <div class="frow">
+          <div class="flbl">Зона 3, °C</div>
+          <input class="fin" id="aM3" type="text" inputmode="decimal" autocomplete="off" placeholder="напр. 185">
+        </div>
+        <div class="frow">
+          <div class="flbl">Зона 2, °C</div>
+          <input class="fin" id="aT2" type="text" inputmode="decimal" autocomplete="off" placeholder="напр. 180">
+        </div>
+        <div class="frow">
+          <div class="flbl">Зона 4, °C</div>
+          <input class="fin" id="aM4" type="text" inputmode="decimal" autocomplete="off" placeholder="напр. 190">
+        </div>
+        <div class="frow">
+          <div class="flbl">Выдержка под давлением, с</div>
+          <input class="fin" id="aH" type="text" inputmode="decimal" autocomplete="off" placeholder="напр. 30">
+        </div>
+        <div class="frow">
+          <div class="flbl">Масса навески, г</div>
+          <input class="fin" id="aS" type="text" inputmode="decimal" autocomplete="off" placeholder="напр. 12,5">
+        </div>
+      </div>
+      <div class="frow">
+        <div class="flbl">Марка материала</div>
+        <input class="fin" id="aMat" type="text" autocomplete="off" placeholder="КЭАЗит 04-001">
+      </div>
+      <div class="frow">
+        <div class="flbl">Марка гид. пресса</div>
+        <input class="fin" id="aHp" type="text" autocomplete="off" placeholder="YHD-400">
+      </div>
+      <div class="frow">
+        <div class="flbl">Наличие закладных</div>
+        <input class="fin" id="aZl" type="text" autocomplete="off" placeholder="Стержень ГЖИК.741134.048">
+      </div>
+      <div class="frow">
+        <div class="flbl">Гнездность п/ф, шт</div>
+        <input class="fin" id="aGn" type="text" inputmode="decimal" autocomplete="off" placeholder="напр. 2">
+      </div>
+      <div class="frow">
+        <div class="flbl">Маршрут изготовления детали</div>
+        <input class="fin" id="aMr" type="text" autocomplete="off" placeholder="ГЖИК.10160.000">
+      </div>
+      <div class="frow">
+        <div class="flbl">Тех. процесс</div>
+        <input class="fin" id="aTpr" type="text" autocomplete="off" placeholder="ГЖИК.01160.000">
+      </div>
+      <div class="frow">
+        <div class="flbl">Комментарий</div>
+        <textarea class="fin" id="aCm" rows="3" autocomplete="off" placeholder="Свой текст к карте: заметки по режиму, замечания…"></textarea>
+      </div>
+      <div class="frow">
+        <div class="flbl">Фото детали (по желанию)</div>
+        <div class="phbox">
+          <div class="phprev" id="aPhPrev" style="display:none"><img id="aPhImg" alt="Фото детали"></div>
+          <div class="phbtns">
+            <label class="mini" for="aPhInput"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Выбрать фото</label>
+            <input id="aPhInput" type="file" accept="image/*" style="display:none">
+            <button class="mini del" id="aPhDel" type="button" style="display:none">Убрать фото</button>
+          </div>
+          <div class="hint">Фото уменьшается автоматически до 320 px — место на устройстве почти не тратится.</div>
+        </div>
+      </div>
+      <button class="btn2" id="aSave" type="button">Сохранить карту</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="rOv">
+    <div class="modal tall">
+      <div class="mhead">
+        <div class="mtitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/></svg>Карта</div>
+        <button class="mini" id="rClose" type="button">Закрыть</button>
+      </div>
+      <div id="dGz" class="rgz" style="font-size:17px"></div>
+      <div id="dName" class="rname" style="font-size:16px;margin-bottom:8px"></div>
+      <div id="dPh" class="ph" style="display:none"><img id="dImg" alt="Фото детали" style="max-width:100%;max-height:260px;border-radius:14px;border:1px solid var(--line);display:block;margin:0 0 10px"></div>
+      <div id="dGrid"></div>
+      <div id="dCm" class="dcm" style="display:none"><b>💬 Комментарий</b><span id="dCmTx"></span></div>
+      <div class="ract">
+        <button class="mini" data-act="edit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Изменить</button>
+        <button class="mini" data-act="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Копия</button>
+        <button class="mini" data-act="send" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>Отправить</button>
+        <button class="mini del" data-act="del" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="hOv">
+    <div class="modal">
+      <div class="mhead">
+        <div class="mtitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Справка — как пользоваться</div>
+        <button class="mini" id="hClose" type="button">Понятно</button>
+      </div>
+      <div class="help">
+        <h3>Назначение</h3>
+        <ul>
+          <li>Приложение — справочник <b>режимов прессования</b>: быстрый поиск деталей по обозначению <b>ГЖИК</b> и их параметров.</li>
+          <li>Работает <b>офлайн</b> — интернет не нужен, данные хранятся только на устройстве.</li>
+        </ul>
+        <h3>Поиск</h3>
+        <ul>
+          <li>Начните вводить в строку поиска <b>обозначение ГЖИК</b> (в том числе с суффиксом, например <b>-02</b>) или <b>название детали</b> — регистр не важен, фильтрация на лету.</li>
+          <li><b>Карты показываются только по результатам поиска</b> — без запроса список внизу не отображается.</li>
+          <li>Кнопка <b>✕</b> в строке — очистить поиск. Счётчик показывает «Найдено: N из M».</li>
+          <li>Все внесённые карты — в отдельном окне: кнопка <b>«Все карты (N)»</b> под кнопкой добавления.</li>
+        </ul>
+        <h3>Добавление карты</h3>
+        <ul>
+          <li>Кнопка <b>«＋ Добавить карту»</b> открывает окно ручного ввода.</li>
+          <li>Заполните: <b>Наименование детали</b>, <b>Обозначение ГЖИК</b> (обязательно — без него карта не сохранится), затем параметры: <b>Тем. пуансон, °C</b> и под ним <b>Зона 1</b>, <b>Зона 2</b>; <b>Тем. матрица, °C</b> и под ней <b>Зона 3</b>, <b>Зона 4</b>; <b>Выдержка под давлением, с</b>, <b>Масса навески, г</b>, <b>Марка материала</b> (например, КЭАЗит 04-001), <b>Марка гид. пресса</b> (например, YHD-400), <b>Наличие закладных</b> (например, Стержень ГЖИК.741134.048), <b>Гнездность п/ф, шт</b>, <b>Маршрут изготовления детали</b> (например, ГЖИК.10160.000), <b>Тех. процесс</b> (например, ГЖИК.01160.000) и <b>Комментарий</b> — свой текст к карте в том же окне.</li>
+          <li>Значения сохраняются <b>как введены</b> — можно писать и с точкой, и с запятой. Если обозначение не указано, поле подсвечивается и покачивается — заполните его и сохраните снова.</li>
+          <li><b>«Фото детали»</b> (по желанию) — кнопка «Выбрать фото»: снимок или из галереи. Фото <b>уменьшается автоматически до 320 px</b> — занимает всего несколько десятков килобайт. На карточке фото показывается; нажмите на него — откроется крупно. «Убрать фото» удаляет снимок из карты.</li>
+          <li>Заполнять можно не все поля — на карточке останется прочерк, его можно дописать позже.</li>
+        </ul>
+        <h3>Карточка</h3>
+        <ul>
+          <li>В результатах поиска карточка показывает только обозначение и название — параметры спрятаны. <b>Нажмите на карточку</b> — откроется отдельное окно со всеми параметрами, фото и комментарием (предыдущее окно при этом закроется).</li>
+          <li><b>«Изменить»</b> и <b>«Удалить»</b> — кнопки в окне карты (удаление — с подтверждением «Точно удалить?»). Открыть окно можно и из «Все карты».</li>
+          <li><b>«Копия»</b> — открывает окно ввода с уже заполненными параметрами этой карты; измените обозначение ГЖИК и сохраните — новая карта без ручного перепечатывания. С тем же обозначением копия не сохранится — защита от дублей работает и здесь.</li>
+          <li><b>«Отправить»</b> — создаёт документ .doc только с этой картой (все параметры, фото, комментарий) и сразу открывает «Поделиться» — можно отправить в чат или на печать.</li>
+          <li>Комментарий к карте — поле <b>«Комментарий»</b> в окне добавления/редактирования.</li>
+        </ul>
+        <h3>Экспорт документа</h3>
+        <ul>
+          <li><b>«Экспорт документа»</b> создаёт <b>один файл</b> в формате Word (.doc) со всеми картами: по каждой — заголовок в рамке, фото (встроено) и таблица всех параметров (температуры по зонам 1–4, гнездность, гид. пресс, закладные, маршрут, тех. процесс и комментарий), карты разделяются рамками. Шрифт уменьшенный — больше данных на листе. Открывается и в Word, и в браузере.</li>
+          <li>На телефоне <b>сразу открывается окно «Поделиться»</b> — файл передаётся напрямую (мессенджер, почта, Bluetooth), ничего дополнительно скачивать или сохранять не нужно.</li>
+          <li>Внутри файла хранятся и машиночитаемые данные базы — этот же файл можно <b>импортировать</b>.</li>
+        </ul>
+        <h3>Импорт базы</h3>
+        <ul>
+          <li>Получатель открывает «Операционные карты» на своём телефоне и нажимает <b>«Импорт базы»</b>, затем выбирает присланный файл (.doc или .html).</li>
+          <li>Все карты и фото <b>сразу появляются в приложении получателя</b> — ничего вносить заново не нужно.</li>
+          <li>Импорт <b>не стирает</b> существующие карты: новые добавляются, совпадающие (по обозначению ГЖИК) обновляются на более новую версию.</li>
+        </ul>
+        <h3>Удобства</h3>
+        <ul>
+          <li>Кнопки <b>«Справка»</b> и <b>«Тема»</b> — широкие пилюли внутри шапки, по центру блока «Операционные карты»: «Справка» открывает эту справку, «Тема» переключает светлый и тёмный режим (солнышко/луна); выбор запоминается.</li>
+          <li><b>«Все карты»</b> — полный список с сортировкой: по дате, по обозначению ГЖИК, по названию или по материалу; выбранный порядок запоминается. Карточки там тоже можно менять и удалять.</li>
+          <li>Работает офлайн: данные хранятся только на устройстве.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="pvOv">
+    <div class="pvbox"><img id="pvImg" alt="Фото детали"></div>
+  </div>
+
+  <div class="overlay" id="allOv">
+    <div class="modal tall">
+      <div class="mhead">
+        <div class="mtitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2" ry="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="4" x2="8" y2="18"/><line x1="16" y1="4" x2="16" y2="18"/></svg>Все карты</div>
+        <button class="mini" id="allClose" type="button">Закрыть</button>
+      </div>
+      <div class="sortrow" id="sortRow">
+        <button class="sortbtn" data-sort="t" type="button">По дате</button>
+        <button class="sortbtn" data-sort="g" type="button">По ГЖИК</button>
+        <button class="sortbtn" data-sort="n" type="button">По названию</button>
+        <button class="sortbtn" data-sort="mat" type="button">По материалу</button>
+      </div>
+      <div id="allList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="ok_records_v1";
+var records=load(KEY,[]);
+var list=document.getElementById("list"),qIn=document.getElementById("q"),sclr=document.getElementById("sclr"),rc=document.getElementById("rc");
+var aOv=document.getElementById("aOv"),editId=null;
+
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v||d}catch(e){return d}}
+function save(){localStorage.setItem(KEY,JSON.stringify(records))}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},1800)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function dstr(ts){var d=new Date(ts),p=function(n){return(n<10?"0":"")+n};return p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()}
+
+/* тема */
+var SUN_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+var MOON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function applyTheme(dark){document.documentElement.classList.toggle("dark",dark);localStorage.setItem("ok_theme",dark?"d":"l");
+  var ic=document.getElementById("thmIc");if(ic)ic.innerHTML=dark?MOON_SVG:SUN_SVG}
+applyTheme(localStorage.getItem("ok_theme")==="d");
+document.getElementById("thm").addEventListener("click",function(){applyTheme(!document.documentElement.classList.contains("dark"))});
+
+/* поиск */
+function query(){return qIn.value.trim().toLowerCase()}
+qIn.addEventListener("input",function(){sclr.classList.toggle("show",!!qIn.value);render()});
+sclr.addEventListener("click",function(){qIn.value="";sclr.classList.remove("show");render();qIn.focus()});
+
+function filtered(){var q=query();if(!q)return records;
+  return records.filter(function(r){
+    return (r.g||"").toLowerCase().indexOf(q)>=0||(r.n||"").toLowerCase().indexOf(q)>=0})}
+
+function fmt(r,lbl,val,delay){return '<span class="rparam'+(r===1?' rmat':'')+'" style="animation-delay:'+delay+'ms"><b>'+lbl+'</b><span class="pv">'+(val?esc(val):"—")+'</span></span>'}
+
+function openOv(el){
+  ["aOv","hOv","allOv","rOv"].forEach(function(id){
+    var x=document.getElementById(id);
+    if(x&&x!==el)x.classList.remove("show");
+  });
+  el.classList.add("show");
+}
+
+function cardHtml(r,i){
+  var pd=i*60;
+  return '<div class="rcard" data-id="'+r.id+'" style="animation-delay:'+pd+'ms">'+
+    '<div class="rin">'+
+      '<div class="rgz" style="animation-delay:'+pd+'ms">'+esc(r.g||"")+'</div>'+
+      (r.n?'<div class="rname" style="animation-delay:'+(pd+70)+'ms">'+esc(r.n)+'</div>':'')+
+      '<div class="rgo">›</div>'+
+    '</div></div>';
+}
+
+function render(){
+  var arr=filtered(),hasQ=query();
+  var allLbl=document.getElementById("allLbl");
+  allLbl.textContent="Все карты"+(records.length?" ("+records.length+")":"");
+  if(!records.length){
+    rc.innerHTML="Карт пока нет — добавьте первую кнопкой ниже";
+    list.innerHTML="";
+    return;
+  }
+  if(!hasQ){
+    rc.innerHTML="Введите обозначение ГЖИК или название детали";
+    list.innerHTML="";
+    return;
+  }
+  rc.innerHTML="Найдено: <b>"+arr.length+"</b> из "+records.length;
+  if(!arr.length){list.innerHTML='<div class="card"><div class="empty">Ничего не найдено. Проверьте обозначение ГЖИК.</div></div>';return}
+  list.innerHTML=arr.map(cardHtml).join("")+
+    '<div class="hintline">Нажмите на <b>карточку</b> — она раскроется полностью</div>';
+}
+
+function renderAll(){
+  var allList=document.getElementById("allList");
+  Array.prototype.forEach.call(document.querySelectorAll(".sortbtn"),function(b){b.classList.toggle("on",b.getAttribute("data-sort")===sortMode)});
+  if(!records.length){allList.innerHTML='<div class="empty">Карт пока нет.</div>';return}
+  allList.innerHTML='<div class="rcount" style="text-align:center;margin-bottom:10px">Всего карт: <b>'+records.length+'</b></div>'+sortRecs(records).map(cardHtml).join("")+
+    '<div class="hintline">Нажмите на <b>карточку</b> — она раскроется полностью</div>';
+}
+var SORTKEY="ok_sort";
+var sortMode=load(SORTKEY,"t");
+function sortRecs(arr){
+  var a=arr.slice();
+  if(sortMode==="t")a.sort(function(x,y){return (y.t||0)-(x.t||0)});
+  else if(sortMode==="g")a.sort(function(x,y){return (x.g||"").localeCompare(y.g||"","ru")});
+  else if(sortMode==="n")a.sort(function(x,y){return (x.n||"").localeCompare(y.n||"","ru")});
+  else if(sortMode==="mat")a.sort(function(x,y){var xm=x.mat||"",ym=y.mat||"";if(!xm&&!ym)return 0;if(!xm)return 1;if(!ym)return -1;return xm.localeCompare(ym,"ru")});
+  return a;
+}
+document.getElementById("sortRow").addEventListener("click",function(e){
+  var b=e.target.closest(".sortbtn");if(!b)return;
+  sortMode=b.getAttribute("data-sort");
+  try{localStorage.setItem(SORTKEY,JSON.stringify(sortMode))}catch(e){}
+  renderAll();
+});
+document.getElementById("allBtn").addEventListener("click",function(){renderAll();openOv(document.getElementById("allOv"))});
+document.getElementById("allClose").addEventListener("click",function(){document.getElementById("allOv").classList.remove("show")});
+
+/* окно карты с параметрами */
+var detId=null,backAll=false;
+function openDetail(id){
+  var r=records.filter(function(x){return x.id===id})[0];if(!r)return;
+  detId=id;
+  document.getElementById("dGz").textContent=r.g||"";
+  document.getElementById("dName").textContent=r.n||"";
+  var dph=document.getElementById("dPh");
+  dph.style.display=r.ph?"block":"none";
+  if(r.ph)document.getElementById("dImg").src=r.ph;
+  var tc=function(v){return v?esc(v)+" °C":"—"};
+  document.getElementById("dGrid").innerHTML=
+    '<div class="dgroup"><div class="dgl">Тем. пуансон, °C</div><div class="rgrid" style="margin-top:0">'+
+      fmt(0,"Общая",(r.tpg||r.tp)?tc(r.tpg||r.tp):"",10)+
+      fmt(0,"Зона 1",r.tp1?tc(r.tp1):"",60)+
+      fmt(0,"Зона 2",r.tp2?tc(r.tp2):"",110)+
+    '</div></div>'+
+    '<div class="dgroup"><div class="dgl">Тем. матрица, °C</div><div class="rgrid" style="margin-top:0">'+
+      fmt(0,"Общая",(r.tmg||r.tm)?tc(r.tmg||r.tm):"",160)+
+      fmt(0,"Зона 3",r.tm3?tc(r.tm3):"",210)+
+      fmt(0,"Зона 4",r.tm4?tc(r.tm4):"",260)+
+    '</div></div>'+
+    '<div class="dgroup"><div class="dgl">Прочие параметры</div><div class="rgrid" style="margin-top:0">'+
+      fmt(0,"Выдержка",r.h?esc(r.h)+" с":"",220)+
+      fmt(0,"Навеска",r.w?esc(r.w)+" г":"",270)+
+      fmt(0,"Гнездность п/ф",r.gnf?esc(r.gnf)+" шт":"",320)+
+      fmt(1,"Материал",r.mat,370)+
+      fmt(0,"Марка гид. пресса",r.hp,430)+
+      fmt(1,"Наличие закладных",r.zl,480)+
+      fmt(1,"Маршрут изготовления",r.mr,530)+
+      fmt(1,"Тех. процесс",r.tpr,580)+
+    '</div></div>';
+  var dcm=document.getElementById("dCm");
+  if(r.cm){dcm.style.display="block";document.getElementById("dCmTx").innerHTML=esc(r.cm).replace(/\n/g,"<br>")}
+  else dcm.style.display="none";
+  openOv(document.getElementById("rOv"));
+}
+document.getElementById("rClose").addEventListener("click",function(){document.getElementById("rOv").classList.remove("show")});
+var rOvEl=document.getElementById("rOv");
+rOvEl.addEventListener("click",function(e){
+  if(e.target.closest(".ph")){return}
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var r=records.filter(function(x){return x.id===detId})[0];if(!r)return;
+  if(b.getAttribute("data-act")==="edit"){
+    backAll=document.getElementById("allOv").classList.contains("show");
+    rOvEl.classList.remove("show");openModal(r);
+  }else if(b.getAttribute("data-act")==="copy"){
+    backAll=document.getElementById("allOv").classList.contains("show");
+    rOvEl.classList.remove("show");openModal(r);editId=null;dupCheck();
+    toast("Копия: измените обозначение ГЖИК и сохраните");
+  }else if(b.getAttribute("data-act")==="send"){
+    var d=new Date(),p=function(n){return(n<10?"0":"")+n};
+    dl("Карта "+r.g+".doc",docHtml([r]),"text/html");
+    toast("Карта готова к отправке");
+  }else{
+    if(b.dataset.armed==="1"){
+      records=records.filter(function(x){return x.id!==detId});save();render();
+      rOvEl.classList.remove("show");
+      if(backAll){renderAll();openOv(document.getElementById("allOv"));backAll=false}
+      toast("Карта "+r.g+" удалена");
+    }else{
+      b.dataset.armed="1";b.classList.add("armed");b.innerHTML="Точно удалить?";
+      setTimeout(function(){if(b.dataset.armed==="1"){delete b.dataset.armed;b.classList.remove("armed");
+        b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Удалить'}},2500);
+    }
+  }
+});
+rOvEl.addEventListener("click",function(e){
+  if(e.target.closest(".ph")){var r=records.filter(function(x){return x.id===detId})[0];
+    if(r&&r.ph){document.getElementById("pvImg").src=r.ph;document.getElementById("pvOv").classList.add("show")}}
+});
+
+/* клики по карточкам: открытие окна карты */
+document.addEventListener("click",function(e){
+  var card=e.target.closest(".rcard");
+  if(!card)return;
+  if(!e.target.closest(".rin"))return;
+  openDetail(card.getAttribute("data-id"));
+});
+document.getElementById("pvOv").addEventListener("click",function(){this.classList.remove("show")});
+
+/* окно добавления/редактирования */
+function openModal(r){
+  editId=r?r.id:null;
+  curPhoto=r?(r.ph||""):"";
+  setPhPrev();
+  document.getElementById("aN").value=r?(r.n||""):"";
+  document.getElementById("aTg").value=r?(r.tpg||r.tp||""):"";
+  document.getElementById("aT1").value=r?(r.tp1||""):"";
+  document.getElementById("aT2").value=r?(r.tp2||""):"";
+  document.getElementById("aMg").value=r?(r.tmg||r.tm||""):"";
+  document.getElementById("aM3").value=r?(r.tm3||""):"";
+  document.getElementById("aM4").value=r?(r.tm4||""):"";
+  document.getElementById("aH").value=r?(r.h||""):"";
+  document.getElementById("aS").value=r?(r.w||""):"";
+  document.getElementById("aMat").value=r?(r.mat||""):"";
+  document.getElementById("aHp").value=r?(r.hp||""):"";
+  document.getElementById("aZl").value=r?(r.zl||""):"";
+  document.getElementById("aGn").value=r?(r.gnf||""):"";
+  document.getElementById("aMr").value=r?(r.mr||""):"";
+  document.getElementById("aTpr").value=r?(r.tpr||""):"";
+  document.getElementById("aCm").value=r?(r.cm||""):"";
+  document.getElementById("aG").value=r?(r.g||""):"";
+  dupCheck();
+  openOv(aOv);
+  setTimeout(function(){document.getElementById("aN").focus()},60);
+}
+function closeModal(){aOv.classList.remove("show");editId=null}
+function g1(id){return document.getElementById(id).value.trim()}
+function normG(s){return (s||"").trim().toUpperCase().replace(/\s+/g,"")}
+function dupCheck(){
+  var el=document.getElementById("gDup");
+  var g=normG(document.getElementById("aG").value);
+  if(!g){el.style.display="none";return}
+  var same=records.filter(function(x){return normG(x.g)===g})[0];
+  if(!same){el.style.display="none";return}
+  el.style.display="block";
+  if(same.id===editId){el.className="gdup gdup-ok";el.textContent="Это текущая карта — можно сохранить";return}
+  el.className="gdup gdup-warn";
+  el.innerHTML="⚠ Карта с таким обозначением уже есть: "+esc(same.n||"(без названия)")+" · добавлена "+dstr(same.t);
+}
+document.getElementById("aG").addEventListener("input",dupCheck);
+var curPhoto="";
+function setPhPrev(){
+  var prev=document.getElementById("aPhPrev"),del=document.getElementById("aPhDel");
+  if(curPhoto){document.getElementById("aPhImg").src=curPhoto;prev.style.display="";del.style.display=""}
+  else{prev.style.display="none";del.style.display="none"}
+}
+document.getElementById("aPhInput").addEventListener("change",function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var M=320,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,s=Math.min(1,M/Math.max(w,h));
+      var c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      curPhoto=c.toDataURL("image/jpeg",.72);
+      setPhPrev();toast("Фото добавлено");
+    };
+    img.onerror=function(){toast("Не удалось прочитать фото")};
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+  e.target.value="";
+});
+document.getElementById("aPhDel").addEventListener("click",function(){curPhoto="";setPhPrev();toast("Фото убрано")});
+document.getElementById("addBtn").addEventListener("click",function(){openModal(null)});
+(function(){var rows=document.querySelectorAll("#aOv .frow,#aOv .fgrid");Array.prototype.forEach.call(rows,function(el,i){el.style.animationDelay=(i*36)+"ms"})})();
+document.getElementById("helpBtn").addEventListener("click",function(){openOv(document.getElementById("hOv"))});
+document.getElementById("hClose").addEventListener("click",function(){document.getElementById("hOv").classList.remove("show")});
+document.getElementById("aClose").addEventListener("click",closeModal);
+document.getElementById("aSave").addEventListener("click",function(){
+  var g=g1("aG");
+  if(!g){toast("Укажите обозначение ГЖИК");var ag=document.getElementById("aG");ag.classList.remove("shakefld");void ag.offsetWidth;ag.classList.add("shakefld");ag.focus();return}
+  var dup=records.filter(function(x){return normG(x.g)===normG(g)&&x.id!==editId})[0];
+  if(dup){toast("Дубликат: карта "+dup.g+" уже есть — отредактируйте её");var ag2=document.getElementById("aG");ag2.classList.remove("shakefld");void ag2.offsetWidth;ag2.classList.add("shakefld");return}
+  var rec={id:editId||("r"+Date.now()),g:g,n:g1("aN"),tpg:g1("aTg"),tp1:g1("aT1"),tp2:g1("aT2"),tmg:g1("aMg"),tm3:g1("aM3"),tm4:g1("aM4"),h:g1("aH"),w:g1("aS"),mat:g1("aMat"),hp:g1("aHp"),zl:g1("aZl"),gnf:g1("aGn"),mr:g1("aMr"),tpr:g1("aTpr"),cm:g1("aCm"),ph:curPhoto};
+  if(editId){
+    records=records.map(function(x){return x.id===editId?rec:x});
+    toast("Карта "+g+" обновлена");
+  }else{
+    rec.t=Date.now();
+    records.unshift(rec);
+    toast("Карта "+g+" сохранена");
+  }
+  save();closeModal();render();
+  if(backAll){renderAll();openOv(document.getElementById("allOv"));backAll=false}
+});
+
+/* экспорт CSV */
+function csvCell(v){var s=String(v==null?"":v);return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function csv(){
+  var head=["Обозначение ГЖИК","Наименование детали","Тем. пуансон, °C","Тем. матрица, °C","Выдержка под давлением, с","Масса навески, г","Марка материала","Фото","Дата добавления"];
+  var rows=records.map(function(r){return [r.g,r.n,r.tp,r.tm,r.h,r.w,r.mat,r.ph?"да":"—",dstr(r.t||0)].map(csvCell).join(";")});
+  return [head.map(csvCell).join(";")].concat(rows).join("\r\n");
+}
+function docHtml(list){
+  var arr=list||records;
+  var d=new Date(),p=function(n){return(n<10?"0":"")+n};
+  var ds=p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear();
+  var tc=function(v){return v?esc(v):"—"};
+  var s='<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Операционные карты — '+ds+'</title><style>'+
+    'body{font:400 11px/1.45 Roboto,Arial,sans-serif;color:#1c1c1e;margin:20px auto;max-width:760px;padding:0 14px}'+
+    'h1{font-size:17px;margin:0 0 2px}h1+p{color:#666;margin:0 0 16px;font-size:10px}'+
+    'section{border:2px solid #4a5164;border-radius:12px;padding:12px;margin-bottom:14px;page-break-inside:avoid}'+
+    'h2{font-size:12.5px;margin:0 0 2px;font-family:monospace;color:#007aff;word-break:break-all;border-bottom:2px solid #4a5164;padding-bottom:6px}'+
+    'h3{font-size:11px;margin:2px 0 8px}'+
+    'img{max-width:100%;max-height:260px;border-radius:9px;border:1px solid #b8bec8;display:block;margin:0 0 10px}'+
+    'table{border-collapse:collapse;width:100%}td{border:1.5px solid #4a5164;padding:4px 7px;font-size:11px}'+
+    'td:first-child{background:#eef2f8;font-weight:600;width:42%}'+
+    '.m{color:#666;font-size:10px;margin-top:6px}'+
+    '</style></head><body><h1>Операционные карты</h1><p>Выгрузка от '+ds+' · карт: '+arr.length+'</p>';
+  arr.forEach(function(r){
+    s+='<section><h2>'+esc(r.g||"")+'</h2>'+(r.n?'<h3>'+esc(r.n)+'</h3>':'')+
+      (r.ph?'<img src="'+r.ph+'" alt="Фото">':'')+
+      '<table>'+
+      '<tr><td>Тем. пуансон, °C</td><td>'+tc(r.tpg||r.tp)+'</td></tr>'+
+      '<tr><td>Тем. пуансон — Зона 1, °C</td><td>'+tc(r.tp1)+'</td></tr>'+
+      '<tr><td>Тем. пуансон — Зона 2, °C</td><td>'+tc(r.tp2)+'</td></tr>'+
+      '<tr><td>Тем. матрица, °C</td><td>'+tc(r.tmg||r.tm)+'</td></tr>'+
+      '<tr><td>Тем. матрица — Зона 3, °C</td><td>'+tc(r.tm3)+'</td></tr>'+
+      '<tr><td>Тем. матрица — Зона 4, °C</td><td>'+tc(r.tm4)+'</td></tr>'+
+      '<tr><td>Выдержка под давлением, с</td><td>'+(r.h?esc(r.h):"—")+'</td></tr>'+
+      '<tr><td>Масса навески, г</td><td>'+(r.w?esc(r.w):"—")+'</td></tr>'+
+      '<tr><td>Марка материала</td><td>'+(r.mat?esc(r.mat):"—")+'</td></tr>'+
+      '<tr><td>Марка гид. пресса</td><td>'+(r.hp?esc(r.hp):"—")+'</td></tr>'+
+      '<tr><td>Наличие закладных</td><td>'+(r.zl?esc(r.zl):"—")+'</td></tr>'+
+      '<tr><td>Гнездность п/ф, шт</td><td>'+(r.gnf?esc(r.gnf):"—")+'</td></tr>'+
+      '<tr><td>Маршрут изготовления детали</td><td>'+(r.mr?esc(r.mr):"—")+'</td></tr>'+
+      '<tr><td>Тех. процесс</td><td>'+(r.tpr?esc(r.tpr):"—")+'</td></tr>'+
+      '<tr><td>Комментарий</td><td>'+(r.cm?esc(r.cm).replace(/\n/g,"<br>"):"—")+'</td></tr></table>'+
+      '<div class="m">Дата добавления: '+(r.t?dstr(r.t):"—")+'</div></section>';
+  });
+  s+='<script type="application/json" id="okData">'+b64e(JSON.stringify({v:2,t:Date.now(),records:records}))+'<\/script>';
+  return s+'</body></html>';
+}
+function b64e(s){return btoa(unescape(encodeURIComponent(s)))}
+function b64d(b){return decodeURIComponent(escape(atob(b.trim())))}
+function dl(name,text,mime){
+  var m=mime||"text/csv",payload=(m==="text/html"?text:"\uFEFF"+text);
+  try{if(window.AndroidBridge&&AndroidBridge.shareFile){AndroidBridge.shareFile(name,m,payload);return}}catch(e){}
+  try{
+    var blob=new Blob([payload],{type:m+";charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a)},400);
+    return;
+  }catch(e){}
+  var a2=document.createElement("a");a2.href="data:"+m+";charset=utf-8,"+encodeURIComponent(payload);a2.download=name;
+  document.body.appendChild(a2);a2.click();setTimeout(function(){document.body.removeChild(a2)},400);
+}
+document.getElementById("expDocBtn").addEventListener("click",function(){
+  if(!records.length){toast("Нет карт для выгрузки");return}
+  var d=new Date(),p=function(n){return(n<10?"0":"")+n};
+  var name="Операционные карты "+p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()+".doc";
+  dl(name,docHtml(),"text/html");toast("Документ готов к отправке");
+});
+document.getElementById("impInput").addEventListener("change",function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var txt=String(rd.result);
+      var m=txt.match(/<script type="application\/json" id="okData">([\s\S]*?)<\/script>/);
+      if(!m)throw new Error("нет данных");
+      var data=JSON.parse(b64d(m[1]));
+      if(!data||!Array.isArray(data.records))throw new Error("формат");
+      var added=0,updated=0;
+      data.records.forEach(function(ir){
+        if(!ir||!ir.g){return}
+        var same=records.filter(function(x){return x.id===ir.id||x.g===ir.g})[0];
+        if(same){
+          if((ir.t||0)>=(same.t||0)){Object.keys(ir).forEach(function(k){same[k]=ir[k]});updated++}
+        }else{records.push(ir);added++}
+      });
+      save();render();
+      toast("Импортировано: "+added+" новых, обновлено: "+updated);
+    }catch(err){toast("Не удалось прочитать документ")}
+  };
+  rd.readAsText(f);
+  e.target.value="";
+});
+
+render();
+})();
+</script>
+</body>
+</html>
