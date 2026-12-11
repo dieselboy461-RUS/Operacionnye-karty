@@ -1,4 +1,0 @@
-// Корневой файл сборки. AGP 8.2.2 работает с Gradle 8.2+ и JDK 17.
-plugins {
-    id 'com.android.application' version '8.2.2' apply false
-}
